@@ -397,7 +397,7 @@ Update scripts to use `yourusername/opencode-dockerized:latest`
 
 ### Oh My OpenCode Support
 
-The container includes full support for [Oh My OpenCode](https://github.com/code-yeongyu/oh-my-opencode), the popular OpenCode plugin that provides specialized agents, LSP/AST tools, and productivity features.
+The container includes full support for [Oh My OpenCode](https://github.com/code-yeongyu/oh-my-opencode), the popular OpenCode plugin that provides specialized agents, AST tools, and productivity features.
 
 **Pre-installed tools for oh-my-opencode:**
 - **Bun** - Fast JavaScript runtime (preferred by oh-my-opencode)
@@ -420,7 +420,6 @@ The container includes full support for [Oh My OpenCode](https://github.com/code
 - ✅ Sisyphus orchestrator agent
 - ✅ Background agents (explore, librarian, oracle)
 - ✅ AST-grep search/replace tools
-- ✅ LSP tools (if language servers are installed)
 - ✅ Tmux integration for interactive sessions
 - ✅ All built-in skills and commands
 

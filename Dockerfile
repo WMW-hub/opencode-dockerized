@@ -61,10 +61,7 @@ RUN curl -s "https://get.sdkman.io" | bash && \
     sdk install java ${JAVA_17_VERSION} && \
     sdk install java ${JAVA_21_VERSION} && \
     sdk install java ${JAVA_25_VERSION} && \
-    sdk default java ${JAVA_21_VERSION}" && \
-    sdk install java ${JAVA_21_VERSION} && \
-    sdk install java ${JAVA_25_VERSION} && \
-    sdk default java ${JAVA_17_VERSION} && \
+    sdk default java ${JAVA_25_VERSION} && \
     sdk install maven ${MAVEN_VERSION} && \
     sdk default maven ${MAVEN_VERSION}"
 
@@ -86,14 +83,6 @@ RUN curl -LsSf https://astral.sh/uv/install.sh | sh
 # See: https://ast-grep.github.io/
 RUN bash -c "source $NVM_DIR/nvm.sh && npm install -g @ast-grep/cli"
 
-# Install frontend LSP servers for OpenCode language intelligence
-# - typescript-language-server: LSP for TypeScript/JavaScript/React (JSX/TSX)
-# - typescript: Required peer dependency for typescript-language-server
-# - vscode-langservers-extracted: LSP servers for CSS/SCSS/LESS, HTML, and JSON
-# See: https://github.com/typescript-language-server/typescript-language-server
-# See: https://github.com/hrsh7th/vscode-langservers-extracted
-RUN bash -c "source $NVM_DIR/nvm.sh && npm install -g typescript-language-server typescript vscode-langservers-extracted"
-
 # Install Bun (fast JavaScript runtime and package manager)
 # Required by oh-my-opencode for optimal performance
 # See: https://bun.sh/
@@ -113,48 +102,6 @@ RUN bash -c "source $NVM_DIR/nvm.sh && npm install -g @opencode/cli@latest"
 
 # Switch back to root for entrypoint setup
 USER root
-
-# Download Lombok for jdtls LSP support (-javaagent)
-# Version should match what projects use in their pom.xml
-ARG LOMBOK_VERSION=1.18.38
-RUN mkdir -p /opt/lombok && \
-    curl -fsSL -o /opt/lombok/lombok.jar \
-    "https://repo1.maven.org/maven2/org/projectlombok/lombok/${LOMBOK_VERSION}/lombok-${LOMBOK_VERSION}.jar"
-
-# Write OpenCode config that wires jdtls to use the Lombok wrapper
-# Loaded via OPENCODE_CONFIG env var (custom config slot in OpenCode's precedence chain:
-# remote → global → OPENCODE_CONFIG → project → OPENCODE_CONFIG_CONTENT)
-# jdtls requires Java 21+ to run (even for Java 17 projects), so we pin it to Java 21
-# via --java-executable while the user's default JAVA_HOME stays at Java 17 for builds.
-RUN cat > /opt/lombok/opencode-lombok.json << JSONEOF
-{
-  "\$schema": "https://opencode.ai/config.json",
-  "lsp": {
-    "jdtls": {
-      "command": ["jdtls", "--java-executable", "/home/coder/.sdkman/candidates/java/21-temurin/bin/java", "--jvm-arg=-javaagent:/opt/lombok/lombok.jar"],
-      "extensions": [".java"]
-    },
-    "typescript-language-server": {
-      "command": ["typescript-language-server", "--stdio"],
-      "extensions": [".ts", ".tsx", ".js", ".jsx", ".mts", ".cts", ".mjs", ".cjs"]
-    },
-    "css": {
-      "command": ["vscode-css-language-server", "--stdio"],
-      "extensions": [".css", ".scss", ".less"]
-    },
-    "html": {
-      "command": ["vscode-html-language-server", "--stdio"],
-      "extensions": [".html", ".htm"]
-    },
-    "json": {
-      "command": ["vscode-json-language-server", "--stdio"],
-      "extensions": [".json", ".jsonc"]
-    }
-  }
-}
-JSONEOF
-ENV PATH="/home/coder/.local/share/opencode/bin/jdtls/bin:${PATH}"
-ENV OPENCODE_CONFIG=/opt/lombok/opencode-lombok.json
 
 # Create necessary directories with proper permissions
 RUN mkdir -p /home/coder/.config/opencode && \
