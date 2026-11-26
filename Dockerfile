@@ -32,6 +32,7 @@ RUN apt-get update && apt-get install -y \
     procps \
     tmux \
     lsof \
+    libatomic1 \
     && rm -rf /var/lib/apt/lists/*
 
 # Install Docker CLI only (uses host Docker daemon via mounted socket)
